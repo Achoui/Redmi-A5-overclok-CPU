@@ -1,0 +1,31 @@
+.section .text
+.globl _start
+_start :
+ADRP X9, label_init
+ADD X10, X9, #0x10
+MOV X11, #0
+MOVK X11, #16456
+MOV X12, #0
+SUBS X13, X12, X11
+B.CS #0x1C
+LDR X13, [X10,X12,LSL#3]
+STR X13, [X9,X12,LSL#3]
+IC IALLUIS
+ISB
+ADD X12, X12, #1
+B #-0x1C
+ADRP X9, label_patch
+ADD X9, X9, #704
+LDR W10, [X9],#4
+CBZ X10, #0x2C
+LDR W11, [X9],#4
+MOV X12, #0
+SUBS X13, X12, X11
+B.CS #-0x14
+LDR W13, [X9],#4
+STR W13, [X10],#4
+IC IALLUIS
+ISB
+ADD X12, X12, #1
+B #-0x1C
+B #-131772

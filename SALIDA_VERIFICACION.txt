@@ -1,0 +1,153 @@
+=====================================================================
+ SALIDA REAL DE VERIFICACION - Redmi A5 "serenity" (UMS9230E/T7250)
+ Capturada por adb el 18/12/2026 tras flashear sml_magic2210_1820
+=====================================================================
+
+$ md5sum /dev/block/by-name/sml_a /dev/block/by-name/sml_b
+a5425154a9b348b90384fd1965ff6573  /dev/block/by-name/sml_a
+a5425154a9b348b90384fd1965ff6573  /dev/block/by-name/sml_b
+
+$ cat /sys/kernel/debug/sprd-cpufreq-v2/cluster1/dvfs_table
+     DVFS Table(-274)
+Freq(Hz)        Volt(uV)
+768000000       750000
+1040000000      750000
+1228800000      750000
+1404000000      750000
+1536000000      790000
+1690000000      850000
+1820000000      900000
+1898000000      930000
+1950000000      950000
+2210000000      1040000
+
+$ cat /sys/kernel/debug/sprd-cpufreq-v2/cluster0/dvfs_table
+     DVFS Table(-274)
+Freq(Hz)        Volt(uV)
+614400000       700000
+768000000       700000
+884000000       700000
+1040000000      700000
+1228800000      762500
+1378000000      815625
+1536000000      868750
+1612000000      896875
+1716000000      931250
+1820000000      965625
+
+$ cat /sys/devices/system/cpu/cpufreq/policy6/scaling_available_frequencies
+768000 1040000 1228800 1404000 1536000 1690000 1820000 1898000 1950000 2210000
+
+$ cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies
+614400 768000 884000 1040000 1228800 1378000 1536000 1612000 1716000 1820000
+
+$ estado con el servicio activo
+policy0 gov=schedutil max=1820000 cpuinfo_max=1820000 cur=1820000
+  bcl=1820000 thermald=1820000 user=1820000 high_level=1820000 ipa=1820000
+policy6 gov=schedutil max=2210000 cpuinfo_max=2210000 cur=2210000 (bajo carga; 768000 en reposo)
+  bcl=2210000 thermald=2210000 user=2210000 high_level=2210000 ipa=2210000
+
+$ prueba de carga (2 hilos en little cpus 0,1 + 2 hilos en big cpus 6,7)
+inicio: p0=1536000/1820000 p6=2210000/2210000 soc=25365 mC
+t=1  p0=1820000 p6=2210000 soc=33728 cool6=0
+t=2  p0=1820000 p6=2210000 soc=35300 cool6=0
+t=3  p0=1820000 p6=2210000 soc=36340 cool6=0
+t=4  p0=1820000 p6=2210000 soc=37904 cool6=0
+t=5  p0=1820000 p6=2210000 soc=38165 cool6=0
+t=6  p0=1820000 p6=2210000 soc=38680 cool6=0
+t=7  p0=1820000 p6=2210000 soc=40253 cool6=0
+t=8  p0=1820000 p6=2210000 soc=39731 cool6=0
+t=9  p0=1820000 p6=2210000 soc=41036 cool6=0
+t=10 p0=1820000 p6=2210000 soc=39209 cool6=0
+reposo: p0=1716000 p6=768000 soc=31368 mC
+
+$ cat /sys/devices/system/cpu/cpufreq/policy6/stats/time_in_state  (tras la sesion)
+768000 6009
+1040000 797
+1228800 444
+1404000 178
+1536000 91
+1690000 48
+1820000 25591
+1898000 16
+1950000 5
+2210000 8794
+
+$ cat /sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state  (tras la sesion)
+614400 6291
+768000 306
+884000 231
+1040000 298
+1228800 249
+1378000 190
+1536000 160
+1612000 30496
+1716000 86
+1820000 3670
+
+$ prueba de estres con 5 nucleos al 100% (se ve el throttling del kernel)
+t=1 p0=1820000/1820000 p6=2210000/2210000 soc=60839
+t=2 p0=1820000/1820000 p6=2210000/2210000 soc=64754
+t=3 p0=1820000/1612000 p6=1820000/1820000 soc=62949
+t=4 p0=1612000/1612000 p6=1820000/1820000 soc=61383
+...
+t=8 p0=1820000/1820000 p6=2210000/2210000 soc=65015
+t=9 p0=1612000/1612000 p6=1820000/1820000 soc=60861
+(la temperatura sube a ~60-65 C y el kernel recorta por los cooling devices;
+ vuelve a 2210/1820 cuando baja. Proteccion termica intacta.)
+
+=====================================================================
+ NOTAS
+ - La tabla de 65 C del SML no se toca: si el sensor de la zona que usa
+   el SML cruza 65 C, el SML cambia a su tabla termica stock (1820/1612).
+ - Los WARN "Call trace" de dmesg son del flash de camara (flash_ic_c3z)
+   y del panel (sprd_drm), no del DVFS.
+=====================================================================
+=====================================================================
+ TEST MAXIMO - 8 NUCLEOS AL 100% (18/12/2026, servicio activo)
+=====================================================================
+antes: p0 1820000/1820000 schedutil | p6 2210000/2210000 schedutil | soc 47267 mC
+t=1s  p0=1820000 p6=2210000 soc=61622 cool6=0 max6=2210000 max0=1820000
+t=2s  p0=1820000 p6=2210000 soc=55119 cool6=0
+t=5s  p0=1820000 p6=2210000 soc=56946 cool6=0
+t=10s p0=1820000 p6=2210000 soc=57468 cool6=0
+t=15s p0=1820000 p6=2210000 soc=59034 cool6=0
+t=20s p0=1820000 p6=2210000 soc=56424 cool6=0
+reposo: p0=1228800 p6=2210000 soc=55619
+
+time_in_state p6 tras la prueba:
+ 1820000 27635
+ 2210000 37858     <- 37,8 s reales a 2210 MHz
+time_in_state p0 tras la prueba:
+ 1612000 33306
+ 1820000 17613     <- 17,6 s reales a 1820 MHz
+
+Conclusion: con los 8 nucleos al 100% durante 20 s se mantienen 2210/1820;
+la temperatura se estabiliza ~57-59 C sin que el cooling del kernel tenga
+que recortar (cool6=0). El throttling sigue disponible como red de seguridad.
+
+=====================================================================
+ MODO SIEMPRE AL MAXIMO - 30 s EN REPOSO (18/12/2026)
+=====================================================================
+Servicio con GOV=performance y PIN=1 (scaling_min_freq = scaling_max_freq):
+policy0 (little): min=1820000 max=1820000 cur=1820000  gov=performance
+policy6 (big):    min=2210000 max=2210000 cur=2210000  gov=performance
+
+Muestreo en reposo (sin carga):
+t=3s  p0=1820000 p6=2210000 soc=52748 cool6=0
+t=6s  p0=1820000 p6=2210000 soc=53531 cool6=0
+t=9s  p0=1820000 p6=2210000 soc=52226 cool6=0
+t=12s p0=1820000 p6=2210000 soc=52487 cool6=0
+t=15s p0=1820000 p6=2210000 soc=54053 cool6=0
+t=18s p0=1820000 p6=2210000 soc=53270 cool6=0
+t=21s p0=1820000 p6=2210000 soc=52487 cool6=0
+t=24s p0=1820000 p6=2210000 soc=52487 cool6=0
+t=27s p0=1820000 p6=2210000 soc=54053 cool6=0
+t=30s p0=1820000 p6=2210000 soc=58251 cool6=0
+
+time_in_state p6: 2210000 = 79526 ticks (~79,5 s reales a 2210)
+time_in_state p0: 1820000 = 36692 ticks (~36,7 s reales a 1820)
+
+Con min=max el movil va siempre al tope (tambien en reposo): mas rendimiento
+y mas consumo/calor. La proteccion termica del kernel sigue activa.
+Para volver a bajar en reposo: GOV=schedutil y PIN=0 en el servicio.
