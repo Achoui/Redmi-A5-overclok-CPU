@@ -1,7 +1,26 @@
-# Overclock real de CPU en Redmi A5 "serenity" (Unisoc T7250)
+# Redmi A5 overclock de CPU — Unisoc T7250 / serenity
 
-Documentación técnica del proyecto, del metodo y del paquete de archivos.
+> [!CAUTION]
+> **RIESGO DE BRICK PERMANENTE:** este proyecto modifica el SML/bootchain y puede dejar el Redmi A5 sin arrancar, provocar bootloop, pérdida total de datos o daños por temperatura y voltaje. **No somos responsables** de bricks, pérdida de datos, daños en el dispositivo, pérdida de garantía ni cualquier otro resultado del uso de estas imágenes o scripts. Úsalo únicamente si entiendes el procedimiento de recuperación por BootROM y aceptas todos los riesgos.
+
+Proyecto experimental de **overclock para Redmi A5 / POCO C71 (serenity)** con SoC Unisoc T7250. Esta página documenta el overclock de CPU Redmi A5, las imágenes SML y las pruebas realizadas.
+
+Documentación técnica del proyecto, del método y del paquete de archivos.
 Redactada en español, sin adornos.
+
+## Descargas
+
+Las imágenes listas para usar se publican como assets de la release **[OC_SERENITY_2210-1820](https://github.com/Achoui/Redmi-A5-overclok-CPU/releases/tag/OC_SERENITY-2210-1820)**:
+
+- [`sml_magic2210_1820_serenity.img`](https://github.com/Achoui/Redmi-A5-overclok-CPU/releases/download/OC_SERENITY-2210-1820/sml_magic2210_1820_serenity.img): BIG 2210 MHz y LITTLE 1820 MHz.
+- [`sml_magic2210_serenity_big_only.img`](https://github.com/Achoui/Redmi-A5-overclok-CPU/releases/download/OC_SERENITY-2210-1820/sml_magic2210_serenity_big_only.img): solo BIG 2210 MHz; LITTLE permanece de fábrica.
+
+Comprueba el SHA-256 antes de flashear:
+
+```text
+79c794b9b8c94442294bd1d8f745c27e533dffd70e0b91725b6cb4ea7e51b8de  sml_magic2210_1820_serenity.img
+7e48ff27cefe84d28d937e299e9deac2220042223a681a9cd3031899597628e2  sml_magic2210_serenity_big_only.img
+```
 
 ## Ficha del proyecto
 
@@ -456,6 +475,5 @@ OC_SERENITY_2210-1820.zip
 
 ## 10. Aviso
 
-Proyecto experimental. El uso de estas imágenes y scripts es responsabilidad
-del usuario. Se recomienda mantener una copia del SML original y un metodo de
-recuperacion por BootROM antes de realizar cambios.
+> [!CAUTION]
+> **NO FLASHEES SI NO ACEPTAS EL RIESGO:** proyecto experimental de overclock Redmi A5. El uso de estas imágenes y scripts es responsabilidad exclusiva del usuario. Puede producir un **brick**, bootloop, sobrecalentamiento, corrupción de datos o pérdida de garantía. **Los autores no somos responsables de ningún daño o pérdida.** Mantén una copia del SML original y prueba el método de recuperación por BootROM antes de realizar cambios.
